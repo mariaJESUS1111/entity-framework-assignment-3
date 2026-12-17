@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using OnlineLearningPlatform.Data;
 using OnlineLearningPlatform.Models;
 
@@ -33,7 +33,7 @@ PublishCourse(context, courseId: 5);
 
 // DELETE
 UnenrollStudent(context, studentId: 4, courseId: 3);
-DeleteCategory(context, categoryId: 1); // Fails because Programming has sub-categories / related courses
+DeleteCategory(context, categoryId: 1); // Tries removing a category that has sub-categories and catches DbUpdateException
 DeleteCategorySafely(context, categoryId: 1); // Safe check refuses deletion
 DeleteCourseWithEnrollments(context, courseId: 1);
 
@@ -73,7 +73,8 @@ static void SeedStudentsAndEnrollments(LearningPlatformContext context)
             new() { StudentId = 3, CourseId = 1, EnrolledDate = DateTime.UtcNow.AddDays(-15), ProgressPercentage = 20, Status = EnrollmentStatus.Dropped, FinalGrade = null },
             new() { StudentId = 3, CourseId = 2, EnrolledDate = DateTime.UtcNow.AddDays(-10), ProgressPercentage = 40, Status = EnrollmentStatus.Active, FinalGrade = null },
             new() { StudentId = 4, CourseId = 3, EnrolledDate = DateTime.UtcNow.AddDays(-18), ProgressPercentage = 10, Status = EnrollmentStatus.Dropped, FinalGrade = null },
-            new() { StudentId = 5, CourseId = 4, EnrolledDate = DateTime.UtcNow.AddDays(-12), ProgressPercentage = 100, Status = EnrollmentStatus.Completed, FinalGrade = 96.0m }
+            new() { StudentId = 5, CourseId = 4, EnrolledDate = DateTime.UtcNow.AddDays(-12), ProgressPercentage = 100, Status = EnrollmentStatus.Completed, FinalGrade = 96.0m },
+            new() { StudentId = 5, CourseId = 2, EnrolledDate = DateTime.UtcNow.AddDays(-8), ProgressPercentage = 15, Status = EnrollmentStatus.Dropped, FinalGrade = null }
         };
 
         context.Enrollments.AddRange(enrollments);
@@ -373,10 +374,10 @@ static void DeleteCategory(LearningPlatformContext context, int categoryId)
         context.SaveChanges();
         Console.WriteLine($"[DeleteCategory] Deleted category '{category.Name}'.");
     }
-    catch (Exception ex)
+    catch (DbUpdateException ex)
     {
         context.ChangeTracker.Clear();
-        Console.WriteLine($"[DeleteCategory] Failed to delete '{category.Name}' (has sub-categories or related courses): {ex.Message}");
+        Console.WriteLine($"[DeleteCategory] DbUpdateException while deleting '{category.Name}': {ex.Message}");
     }
 }
 
