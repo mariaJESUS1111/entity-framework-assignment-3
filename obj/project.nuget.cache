@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "jUJUE96unKc=",
+  "success": true,
+  "projectFilePath": "/run/media/y/New Volume/maria-course/OnlineLearningPlatform/OnlineLearningPlatform.csproj",
+  "expectedPackageFiles": [
+    "/home/y/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.9/microsoft.aspnetcore.app.ref.10.0.9.nupkg.sha512"
+  ],
+  "logs": []
+}
